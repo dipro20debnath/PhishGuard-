@@ -1,0 +1,188 @@
+<!-- PhishGuard - Scan Result Page
+     AI Assistance: This file was developed with assistance from Google Gemini (Antigravity). -->
+{% extends "layout.html" %}
+{% block title %}Scan Result{% endblock %}
+
+{% block content %}
+<section class="result-section">
+    <div class="container">
+        <!-- Verdict Banner -->
+        <div class="verdict-card glass-card {{ 'verdict-danger' if scan.is_phishing else 'verdict-safe' }}" id="verdict-card">
+            <div class="verdict-header">
+                <div class="risk-gauge" id="risk-gauge">
+                    <svg viewBox="0 0 200 200" class="gauge-svg">
+                        <circle cx="100" cy="100" r="85" class="gauge-bg"/>
+                        <circle cx="100" cy="100" r="85" class="gauge-fill"
+                            stroke-dasharray="534"
+                            stroke-dashoffset="{{ 534 - (534 * scan.risk_score / 100) }}"
+                        />
+                    </svg>
+                    <div class="gauge-center">
+                        <span class="gauge-value" id="gauge-value" data-target="{{ scan.risk_score }}">0</span>
+                        <span class="gauge-label">Risk Score</span>
+                    </div>
+                </div>
+                <div class="verdict-info">
+                    <div class="verdict-badge {{ 'badge-danger' if scan.is_phishing else 'badge-safe' }}">
+                        {{ '🚨 PHISHING DETECTED' if scan.is_phishing else '✅ LIKELY SAFE' }}
+                    </div>
+                    <div class="verdict-url">
+                        <span class="url-label">Scanned URL:</span>
+                        <code class="url-text">{{ scan.url }}</code>
+                    </div>
+                    <div class="verdict-meta">
+                        <span>📅 {{ scan.scanned_at }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Google Safe Browsing Result -->
+        {% if scan.safe_browsing %}
+        <div class="glass-card gsb-card {{ 'gsb-flagged' if scan.safe_browsing.flagged else 'gsb-clear' }}" id="gsb-card">
+            <h3>
+                🔍 Google Safe Browsing
+                {% if scan.safe_browsing.flagged %}
+                <span class="badge badge-danger">FLAGGED</span>
+                {% else %}
+                <span class="badge badge-safe">CLEAR</span>
+                {% endif %}
+            </h3>
+            {% if scan.safe_browsing.flagged %}
+            <p>This URL has been flagged by Google Safe Browsing for the following threats:</p>
+            <ul class="threat-list">
+                {% for threat in scan.safe_browsing.threats %}
+                <li class="threat-item">🚨 {{ threat | replace('_', ' ') | title }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>This URL was not found in Google's threat database.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Risk Breakdown -->
+        <div class="glass-card breakdown-card" id="breakdown-card">
+            <h2 class="section-title-sm">🔬 Threat Analysis Breakdown</h2>
+            <div class="breakdown-list">
+                {% for risk in scan.risk_breakdown %}
+                <div class="breakdown-item breakdown-{{ risk.level }}">
+                    <div class="breakdown-icon">{{ risk.icon }}</div>
+                    <div class="breakdown-content">
+                        <h4>{{ risk.feature }}</h4>
+                        <p>{{ risk.description }}</p>
+                    </div>
+                    <div class="breakdown-badge badge-{{ risk.level }}">
+                        {{ risk.level | upper }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Feature Details Table -->
+        <div class="glass-card features-table-card" id="features-table-card">
+            <h2 class="section-title-sm">📊 Extracted Features</h2>
+            <div class="table-wrapper">
+                <table class="features-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>IP Address</td>
+                            <td><code>{{ 'Yes' if scan.features.has_ip_address else 'No' }}</code></td>
+                            <td>{{ '🚨' if scan.features.has_ip_address else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>URL Length</td>
+                            <td><code>{{ scan.features.url_length }} chars</code></td>
+                            <td>{{ '🚨' if scan.features.url_length > 100 else ('⚠️' if scan.features.url_length > 75 else '✅') }}</td>
+                        </tr>
+                        <tr>
+                            <td>URL Shortener</td>
+                            <td><code>{{ 'Yes' if scan.features.is_shortened else 'No' }}</code></td>
+                            <td>{{ '⚠️' if scan.features.is_shortened else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>@ Symbol</td>
+                            <td><code>{{ 'Yes' if scan.features.has_at_symbol else 'No' }}</code></td>
+                            <td>{{ '🚨' if scan.features.has_at_symbol else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Double Slash Redirect</td>
+                            <td><code>{{ 'Yes' if scan.features.has_double_slash_redirect else 'No' }}</code></td>
+                            <td>{{ '⚠️' if scan.features.has_double_slash_redirect else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Dash in Domain</td>
+                            <td><code>{{ 'Yes' if scan.features.has_dash_in_domain else 'No' }}</code></td>
+                            <td>{{ '⚠️' if scan.features.has_dash_in_domain else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Subdomain Count</td>
+                            <td><code>{{ scan.features.subdomain_count }}</code></td>
+                            <td>{{ '🚨' if scan.features.subdomain_count > 3 else ('⚠️' if scan.features.subdomain_count > 2 else '✅') }}</td>
+                        </tr>
+                        <tr>
+                            <td>HTTPS</td>
+                            <td><code>{{ 'Yes' if scan.features.has_https else 'No' }}</code></td>
+                            <td>{{ '✅' if scan.features.has_https else '⚠️' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Domain Length</td>
+                            <td><code>{{ scan.features.domain_length }} chars</code></td>
+                            <td>{{ '⚠️' if scan.features.domain_length > 30 else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Digit Count</td>
+                            <td><code>{{ scan.features.digit_count }}</code></td>
+                            <td>{{ '⚠️' if scan.features.digit_count > 5 else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Special Characters</td>
+                            <td><code>{{ scan.features.special_char_count }}</code></td>
+                            <td>{{ '⚠️' if scan.features.special_char_count > 5 else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Suspicious Keywords</td>
+                            <td><code>{{ scan.features.has_suspicious_keywords }}</code></td>
+                            <td>{{ '🚨' if scan.features.has_suspicious_keywords else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Path Depth</td>
+                            <td><code>{{ scan.features.path_depth }}</code></td>
+                            <td>{{ '⚠️' if scan.features.path_depth > 4 else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Suspicious TLD</td>
+                            <td><code>{{ 'Yes' if scan.features.has_suspicious_tld else 'No' }}</code></td>
+                            <td>{{ '🚨' if scan.features.has_suspicious_tld else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Entropy</td>
+                            <td><code>{{ scan.features.entropy }}</code></td>
+                            <td>{{ '⚠️' if scan.features.entropy > 4.5 else '✅' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Dot Count</td>
+                            <td><code>{{ scan.features.dot_count }}</code></td>
+                            <td>{{ '⚠️' if scan.features.dot_count > 4 else '✅' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="result-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary" id="scan-another-btn">🔍 Scan Another URL</a>
+            <a href="{{ url_for('history') }}" class="btn btn-outline" id="view-history-btn">📊 View History</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

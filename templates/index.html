@@ -1,0 +1,148 @@
+<!-- PhishGuard - Home Page (URL Scanner)
+     AI Assistance: This file was developed with assistance from Google Gemini (Antigravity). -->
+{% extends "layout.html" %}
+{% block title %}Scan URL{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" id="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">🛡️ AI-POWERED SECURITY</div>
+            <h1 class="hero-title">
+                Detect <span class="text-gradient">Phishing URLs</span><br>
+                Before They Strike
+            </h1>
+            <p class="hero-subtitle">
+                PhishGuard uses Machine Learning to analyze URLs in real-time,
+                identifying phishing threats with 16+ security indicators and
+                Google Safe Browsing integration.
+            </p>
+
+            <!-- URL Scanner Form -->
+            <form action="{{ url_for('scan') }}" method="POST" class="scanner-form" id="scanner-form">
+                <div class="scanner-input-wrapper">
+                    <span class="scanner-icon">🔗</span>
+                    <input
+                        type="text"
+                        name="url"
+                        id="url-input"
+                        class="scanner-input"
+                        placeholder="Paste a suspicious URL here... (e.g., https://example.com)"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="btn btn-scan" id="scan-btn">
+                        <span class="btn-text">Scan URL</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Scanning Animation (hidden by default) -->
+            <div class="scanning-indicator" id="scanning-indicator" style="display:none;">
+                <div class="scanning-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <p>Analyzing URL for threats...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section" id="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🔍</div>
+                <div class="stat-value" data-count="{{ stats.total }}">{{ stats.total }}</div>
+                <div class="stat-label">Total Scans</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🚨</div>
+                <div class="stat-value text-danger" data-count="{{ stats.threats }}">{{ stats.threats }}</div>
+                <div class="stat-label">Threats Detected</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value text-safe" data-count="{{ stats.safe }}">{{ stats.safe }}</div>
+                <div class="stat-label">Safe URLs</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🧠</div>
+                <div class="stat-value">16</div>
+                <div class="stat-label">Security Features</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section" id="how-section">
+    <div class="container">
+        <h2 class="section-title">How <span class="text-gradient">PhishGuard</span> Works</h2>
+        <div class="steps-grid">
+            <div class="step-card glass-card">
+                <div class="step-number">01</div>
+                <div class="step-icon">🔗</div>
+                <h3>Paste URL</h3>
+                <p>Enter any suspicious URL into the scanner. PhishGuard accepts any web address format.</p>
+            </div>
+            <div class="step-card glass-card">
+                <div class="step-number">02</div>
+                <div class="step-icon">🧠</div>
+                <h3>AI Analysis</h3>
+                <p>Our ML model extracts 16 features and analyzes patterns using a trained Random Forest classifier.</p>
+            </div>
+            <div class="step-card glass-card">
+                <div class="step-number">03</div>
+                <div class="step-icon">📊</div>
+                <h3>Get Results</h3>
+                <p>Receive a detailed threat report with risk score, feature breakdown, and safety verdict.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features-section">
+    <div class="container">
+        <h2 class="section-title">Detection <span class="text-gradient">Features</span></h2>
+        <div class="features-grid">
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🌐</span>
+                <span class="feature-name">IP Address Detection</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">📏</span>
+                <span class="feature-name">URL Length Analysis</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🔗</span>
+                <span class="feature-name">Shortener Detection</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🔒</span>
+                <span class="feature-name">HTTPS Verification</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">⚡</span>
+                <span class="feature-name">Entropy Analysis</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🏷️</span>
+                <span class="feature-name">TLD Reputation</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🔤</span>
+                <span class="feature-name">Keyword Detection</span>
+            </div>
+            <div class="feature-item glass-card">
+                <span class="feature-icon">🛡️</span>
+                <span class="feature-name">Google Safe Browsing</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

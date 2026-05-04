@@ -1,0 +1,88 @@
+<!-- PhishGuard - Scan History Page
+     AI Assistance: This file was developed with assistance from Google Gemini (Antigravity). -->
+{% extends "layout.html" %}
+{% block title %}Scan History{% endblock %}
+
+{% block content %}
+<section class="history-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">📊 Scan <span class="text-gradient">History</span></h1>
+            <p class="section-subtitle">View all previously scanned URLs and their threat analysis results.</p>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="history-stats glass-card">
+            <div class="history-stat">
+                <span class="history-stat-value">{{ stats.total }}</span>
+                <span class="history-stat-label">Total Scans</span>
+            </div>
+            <div class="history-stat">
+                <span class="history-stat-value text-danger">{{ stats.threats }}</span>
+                <span class="history-stat-label">Threats</span>
+            </div>
+            <div class="history-stat">
+                <span class="history-stat-value text-safe">{{ stats.safe }}</span>
+                <span class="history-stat-label">Safe</span>
+            </div>
+            {% if scans %}
+            <form action="{{ url_for('clear_history') }}" method="POST" style="margin-left: auto;" onsubmit="return confirm('Clear all scan history?')">
+                <button type="submit" class="btn btn-outline btn-sm" id="clear-history-btn">🗑️ Clear History</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if scans %}
+        <!-- History Table -->
+        <div class="glass-card table-card">
+            <div class="table-wrapper">
+                <table class="history-table" id="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>URL</th>
+                            <th>Verdict</th>
+                            <th>Risk Score</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in scans %}
+                        <tr class="{{ 'row-danger' if scan.is_phishing else 'row-safe' }}">
+                            <td class="td-id">{{ scan.id }}</td>
+                            <td class="td-url">
+                                <code>{{ scan.url[:60] }}{{ '...' if scan.url|length > 60 }}</code>
+                            </td>
+                            <td>
+                                <span class="badge {{ 'badge-danger' if scan.is_phishing else 'badge-safe' }}">
+                                    {{ '🚨 Phishing' if scan.is_phishing else '✅ Safe' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="risk-pill {{ 'risk-high' if scan.risk_score > 60 else ('risk-medium' if scan.risk_score > 30 else 'risk-low') }}">
+                                    {{ scan.risk_score }}%
+                                </span>
+                            </td>
+                            <td class="td-date">{{ scan.scanned_at[:16] }}</td>
+                            <td>
+                                <a href="{{ url_for('result', scan_id=scan.id) }}" class="btn btn-sm btn-outline">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="glass-card empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No Scans Yet</h3>
+            <p>Start scanning URLs to see your history here.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Scan Your First URL</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

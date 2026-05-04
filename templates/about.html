@@ -1,0 +1,103 @@
+<!-- PhishGuard - About Page
+     AI Assistance: This file was developed with assistance from Google Gemini (Antigravity). -->
+{% extends "layout.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<section class="about-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">About <span class="text-gradient">PhishGuard</span></h1>
+            <p class="section-subtitle">An ML-powered phishing URL detector built as a CS50x 2026 Final Project.</p>
+        </div>
+
+        <!-- Project Overview -->
+        <div class="about-grid">
+            <div class="glass-card about-card">
+                <h2>🎯 What is PhishGuard?</h2>
+                <p>PhishGuard is a web-based security tool that uses <strong>Machine Learning</strong> to detect phishing URLs in real-time. It analyzes any given URL by extracting 16 structural and lexical features, then runs them through a trained <strong>Random Forest classifier</strong> to determine if the URL is legitimate or a phishing attempt.</p>
+                <p>Additionally, PhishGuard integrates with <strong>Google Safe Browsing API</strong> for cross-referencing URLs against Google's threat intelligence database, providing an extra layer of security verification.</p>
+            </div>
+
+            <div class="glass-card about-card">
+                <h2>🧠 How the ML Model Works</h2>
+                <p>The detection engine follows a standard machine learning pipeline:</p>
+                <ol class="about-list">
+                    <li><strong>Feature Extraction:</strong> 16 features are extracted from each URL, including IP address detection, URL length, HTTPS status, subdomain analysis, entropy calculation, and keyword detection.</li>
+                    <li><strong>Model Training:</strong> A Random Forest Classifier is trained on a dataset of legitimate and phishing URLs with augmented variations.</li>
+                    <li><strong>Prediction:</strong> The trained model predicts the probability of a URL being phishing, which is combined with feature-based scoring for a final risk assessment.</li>
+                </ol>
+            </div>
+
+            {% if model_info %}
+            <div class="glass-card about-card">
+                <h2>📊 Model Statistics</h2>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <span class="model-stat-value text-safe">{{ model_info.accuracy }}%</span>
+                        <span class="model-stat-label">Accuracy</span>
+                    </div>
+                    <div class="model-stat">
+                        <span class="model-stat-value text-accent">{{ model_info.features }}</span>
+                        <span class="model-stat-label">Features</span>
+                    </div>
+                    <div class="model-stat">
+                        <span class="model-stat-value text-warning">100</span>
+                        <span class="model-stat-label">Decision Trees</span>
+                    </div>
+                </div>
+                <h3 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Feature List:</h3>
+                <div class="feature-tags">
+                    {% for feature in model_info.feature_names %}
+                    <span class="feature-tag">{{ feature }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="glass-card about-card">
+                <h2>🛠️ Technology Stack</h2>
+                <div class="tech-grid">
+                    <div class="tech-item">
+                        <span class="tech-icon">🐍</span>
+                        <span class="tech-name">Python</span>
+                        <span class="tech-desc">Backend & ML</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-icon">🌶️</span>
+                        <span class="tech-name">Flask</span>
+                        <span class="tech-desc">Web Framework</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-icon">🤖</span>
+                        <span class="tech-name">scikit-learn</span>
+                        <span class="tech-desc">Machine Learning</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-icon">🗄️</span>
+                        <span class="tech-name">SQLite</span>
+                        <span class="tech-desc">Database</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-icon">✨</span>
+                        <span class="tech-name">JavaScript</span>
+                        <span class="tech-desc">Frontend</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-icon">🔍</span>
+                        <span class="tech-name">Google Safe Browsing</span>
+                        <span class="tech-desc">Threat Intelligence</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card about-card">
+                <h2>🎓 CS50x 2026</h2>
+                <p>This project was built as the <strong>Final Project</strong> for <a href="https://cs50.harvard.edu/x/" target="_blank" class="text-link">CS50x: Introduction to Computer Science</a> by Harvard University.</p>
+                <p>CS50x teaches students how to think algorithmically and solve problems efficiently. Topics include abstraction, algorithms, data structures, encapsulation, resource management, security, software engineering, and web development.</p>
+                <p class="about-footer-note">Built with ❤️ and lots of ☕</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
